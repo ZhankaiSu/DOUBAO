@@ -1,0 +1,238 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.MainPage"
+             Title="增强版Socket通信">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- 主内容区域 -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="15" Padding="20">
+
+                <!-- 连接状态显示 -->
+                <Frame BorderColor="Gray" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="ConnectionStatusLabel" 
+                               Text="未连接" 
+                               TextColor="Red"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"/>
+
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                            <Label Text="服务器IP:" Grid.Row="0" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="IpEntry" 
+                                   Text="127.0.0.1" 
+                                   Grid.Row="0" Grid.Column="1"
+                                   Keyboard="Text"/>
+
+                            <Label Text="端口:" Grid.Row="1" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="PortEntry" 
+                                   Text="502" 
+                                   Grid.Row="1" Grid.Column="1"
+                                   Keyboard="Numeric"/>
+                        </Grid>
+
+                        <Button x:Name="ConnectButton"
+                                Text="连接服务器"
+                                BackgroundColor="Green"
+                                TextColor="White"
+                                HeightRequest="45"
+                                Clicked="OnToggleConnectionClicked"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- 扫码结果显示 -->
+                <Frame BorderColor="Blue" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="扫码结果" FontSize="16" FontAttributes="Bold" TextColor="Blue"/>
+
+                        <Label x:Name="ScanResultLabel" 
+                               Text="扫码结果将显示在这里"
+                               FontSize="14"
+                               TextColor="DarkBlue"
+                               HorizontalOptions="Start"/>
+
+                        <Label x:Name="ScanHexLabel" 
+                               Text="扫码内容十六进制:"
+                               FontSize="12"
+                               TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- 数值输入区域 -->
+                <Frame BorderColor="Green" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="数值输入区" FontSize="16" FontAttributes="Bold" TextColor="Green"/>
+
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <Entry x:Name="NumberEntry" 
+                                   Text="944131568" 
+                                   Grid.Column="0"
+                                   Keyboard="Numeric"
+                                   FontSize="16"
+                                   HeightRequest="45"/>
+                            <Button Text="+" 
+                                    Grid.Column="1"
+                                    WidthRequest="50"
+                                    HeightRequest="45"
+                                    BackgroundColor="LightGreen"
+                                    Clicked="OnAddClicked"/>
+                            <Button Text="-" 
+                                    Grid.Column="2"
+                                    WidthRequest="50"
+                                    HeightRequest="45"
+                                    BackgroundColor="LightGreen"
+                                    Clicked="OnSubtractClicked"/>
+                        </Grid>
+
+                        <Label Text="当前数值: 944131568 (0x384C20F0)" 
+                               x:Name="NumberHexLabel"
+                               FontSize="12"
+                               TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- 协议格式设置 -->
+                <Frame BorderColor="Purple" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="协议格式设置" FontSize="16" FontAttributes="Bold" TextColor="Purple"/>
+
+                        <!-- 起始符 -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="起始符:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="StartDelimiterEntry" 
+                                   Text="STX" 
+                                   Grid.Column="1"
+                                   Placeholder="例如: STX"/>
+                        </Grid>
+
+                        <!-- 功能码选择 -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="功能码:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Picker x:Name="FunctionCodePicker"
+                                    Grid.Column="1"
+                                    Title="选择功能码">
+                                <Picker.Items>
+                                    <x:String>01 - 写入数据</x:String>
+                                    <x:String>02 - 读取数据</x:String>
+                                    <x:String>03 - 设备控制</x:String>
+                                    <x:String>04 - 状态查询</x:String>
+                                    <x:String>05 - 参数设置</x:String>
+                                    <x:String>06 - 数据上传</x:String>
+                                    <x:String>07 - 数据下载</x:String>
+                                    <x:String>08 - 系统复位</x:String>
+                                    <x:String>09 - 设备测试</x:String>
+                                    <x:String>10 - 自定义命令</x:String>
+                                </Picker.Items>
+                            </Picker>
+                        </Grid>
+
+                        <!-- 数据长度输入框（新增） -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="数据长度:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="DataLengthEntry" 
+                                   Text="08" 
+                                   Grid.Column="1"
+                                   Keyboard="Numeric"
+                                   Placeholder="例如: 08"/>
+                        </Grid>
+
+                        <!-- 数据分隔符 -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="数据分隔符:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="DataSeparatorEntry" 
+                                   Text="," 
+                                   Grid.Column="1"
+                                   Placeholder="例如: ,"/>
+                        </Grid>
+
+                        <!-- 结束符 -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="结束符:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Entry x:Name="EndDelimiterEntry" 
+                                   Text="ETX" 
+                                   Grid.Column="1"
+                                   Placeholder="例如: ETX"/>
+                        </Grid>
+
+                        <!-- 换行符开关 -->
+                        <Grid ColumnDefinitions="Auto,*" RowSpacing="8">
+                            <Label Text="添加换行符:" Grid.Column="0" VerticalOptions="Center"/>
+                            <Switch x:Name="AddNewLineSwitch"
+                                    Grid.Column="1"
+                                    IsToggled="True"
+                                    HorizontalOptions="Start"/>
+                        </Grid>
+
+                        <!-- 数据预览 -->
+                        <Label Text="发送数据预览:" FontSize="14" FontAttributes="Bold"/>
+                        <Label x:Name="PreviewLabel" 
+                               Text=""
+                               FontSize="12"
+                               TextColor="Gray"
+                               BackgroundColor="LightYellow"
+                               Padding="10"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- 发送区域 -->
+                <Frame BorderColor="DarkOrange" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="发送区" FontSize="16" FontAttributes="Bold" TextColor="DarkOrange"/>
+
+                        <Button Text="📤 发送数据"
+                                BackgroundColor="DarkOrange"
+                                TextColor="White"
+                                FontSize="16"
+                                HeightRequest="50"
+                                Clicked="OnSendDataClicked"/>
+
+                        <!-- 发送状态 -->
+                        <Label x:Name="TcpStatusLabel" 
+                               Text="就绪"
+                               FontSize="14"
+                               TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- 发送日志 -->
+                <Frame BorderColor="Gray" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="发送日志" FontSize="16" FontAttributes="Bold"/>
+                        <Editor x:Name="SentDataEditor" 
+                                HeightRequest="200"
+                                IsReadOnly="True"
+                                FontSize="14"
+                                AutoSize="TextChanges"/>
+
+                        <Button Text="清除日志"
+                                BackgroundColor="LightGray"
+                                Clicked="OnClearLogClicked"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- 底部扫码按钮 -->
+        <Frame Grid.Row="1" 
+               Margin="20"
+               CornerRadius="25"
+               BackgroundColor="#2196F3"
+               Padding="0"
+               HorizontalOptions="Center"
+               VerticalOptions="End">
+            <Button Text="🔍 扫码"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    WidthRequest="150"
+                    Clicked="OnScanBarcodeClicked"/>
+        </Frame>
+
+    </Grid>
+</ContentPage>
